@@ -2,7 +2,9 @@ from typing import Any, Literal
 
 from app.common import cmm_date
 from app.models import ScreeningRule
-from app.repositories import ScreeningRuleRepository
+from app.repositories import (
+    ScreeningRuleRepository,
+)
 from app.screening.params_convert import ParamsConvert
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -11,7 +13,7 @@ DATE_CONVERTER = cmm_date
 STATUS_LITERAL = Literal["Running", "Complete", "Error"] | None
 
 
-class NewParameter(BaseModel):
+class NewRule(BaseModel):
     id: int | None = None
     group_id: int
     metric_code: str
@@ -27,7 +29,7 @@ class ScreeningRuleService:
         self.repository = repository
 
     # 登録 ==============
-    def create_or_update(self, db: Session, para: NewParameter) -> ScreeningRule:
+    def create_or_update(self, db: Session, para: NewRule) -> ScreeningRule:
 
         # paramsの検証
         result = ParamsConvert.params_validate(
@@ -63,6 +65,13 @@ class ScreeningRuleService:
         if sorce is None:
             return
         self.repository.delete(db, sorce)
+
+    def delete_by_group(
+        self,
+        db: Session,
+        group_id: int,
+    ) -> None:
+        self.repository.delete_by_group(db, group_id)
 
     # 取得 ==============
     def get_by_id(self, db: Session, id: int) -> ScreeningRule | None:

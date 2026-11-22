@@ -8,6 +8,7 @@ import {
   IconFiles,
   IconAlignLeft2,
   IconDatabaseImport,
+  IconListSearch,
 } from "@tabler/icons-react";
 import {
   SegmentedControl,
@@ -20,8 +21,9 @@ import { NavLink, useLocation } from "react-router-dom";
 
 const tabs = {
   account: [
-    { link: "/", label: "Home", icon: IconHome, end: true, top: true },
-    { link: "/users", label: "User", icon: IconUsers },
+    { link: "/", label: "ホーム", icon: IconHome, end: true, top: true },
+    { link: "/screening/group", label: "グループ", icon: IconListSearch },
+    { link: "/users", label: "ユーザ", icon: IconUsers },
   ],
   general: [
     {

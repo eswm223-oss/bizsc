@@ -1,4 +1,4 @@
-from .metric_registry import METRICS
+from .metric_registry import METRICS, MetricCode
 from .params_convert import ParamsConvert
 
-__all__ = ["METRICS", "ParamsConvert"]
+__all__ = ["METRICS", "MetricCode", "ParamsConvert"]

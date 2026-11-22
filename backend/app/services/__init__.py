@@ -6,6 +6,7 @@ from app.services.jquants.db.daily_quote import DailyQuoteService
 from app.services.jquants.db.equities_master import EquitiesMasterService
 from app.services.jquants.db.financial_summary import FinancialSummaryService
 from app.services.jquants.db.valuation import ValuationService
+from app.services.screening.services_rule import ServicesRule
 from app.services.user import UserService
 
 __all__ = [
@@ -15,6 +16,7 @@ __all__ = [
     "EquitiesMasterService",
     "FinancialSummaryService",
     "NewParameter",
+    "ServicesRule",
     "UserService",
     "ValuationService",
     "jquants_cache",

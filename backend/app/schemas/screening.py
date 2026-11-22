@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Any
 
+from app.services.screening.db.screening_rule import NewRule
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -57,4 +58,8 @@ class ResultData(BaseModel):
 
 class ResultList(BaseModel):
     data: list[ResultData]
-    total: int
+
+
+class CreateRule(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    params: list[NewRule]

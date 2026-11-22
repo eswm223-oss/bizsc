@@ -21,7 +21,6 @@ class ParamsConvert:
     ) -> ParamsResponse[BaseModel]:
 
         model_type = METRICS.get(metric_code)
-
         if model_type is None:
             raise ValueError(f"未対応の評価項目です: {metric_code}")
 
@@ -34,7 +33,6 @@ class ParamsConvert:
     ) -> ParamsResponse[T]:
 
         result = _validate(params, model_type)
-
         if not result.result or result.params is None:
             raise ValueError(f"評価項目の変換失敗です: {params}")
 

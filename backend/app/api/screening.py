@@ -5,10 +5,11 @@ from app.repositories import (
     ScreeningResultRepository,
     ScreeningRuleRepository,
 )
-from app.schemas.screening import GroupData, GroupList
+from app.schemas.screening import *
 from app.services.screening.db.screening_group import ScreeningGroupService
 from app.services.screening.db.screening_result import ScreeningResultService
 from app.services.screening.db.screening_rule import ScreeningRuleService
+from app.services.screening.services_rule import ServicesRule
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -46,6 +47,18 @@ def get_group(
     )
 
 
+@router.get(
+    "/group/{group_id}",
+    response_model=GroupData,
+)
+def get_group_by_id(
+    group_id: int,
+    db: Session = Depends(get_db),
+) -> GroupData:
+    data = group_service.get_by_id(db, group_id)
+    return GroupData.model_validate(data)
+
+
 @router.post(
     "/group/merge",
     response_model=GroupData,
@@ -68,3 +81,33 @@ def marge_group(
 
     response = group_service.merge(db, source)
     return GroupData.model_validate(response)
+
+
+# ========= rule =========
+@router.get(
+    "/rule/get/{group_id}",
+    response_model=ResultList,
+)
+def get_rules_by_group(
+    group_id: int,
+    db: Session = Depends(get_db),
+) -> ResultList:
+    result = rule_service.get_by_group(db, group_id)
+    return ResultList(data=[ResultData.model_validate(record) for record in result])
+
+
+@router.post(
+    "rule/create/{group_id}",
+    response_model=HTTPException,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_rule(
+    group_id: int, rules: CreateRule, db: Session = Depends(get_db)
+) -> HTTPException:
+    service_rule = ServicesRule()
+    service_rule.create_rule(db, group_id, rules)
+
+    return HTTPException(
+        status_code=200,
+        detail="登録しました",
+    )
