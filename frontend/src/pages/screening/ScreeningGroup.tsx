@@ -75,7 +75,7 @@ export default function ScreeningGroup() {
       });
       // groupListのキャッシュを無効
       await queryClient.invalidateQueries({
-        queryKey: ["groupList", groupId],
+        queryKey: ["groupList"],
       });
       navigate("/screening/group");
     } catch (error) {
@@ -121,7 +121,7 @@ export default function ScreeningGroup() {
   //=========================
   // merge
   //=========================
-  const mergeHandel = async () => {
+  const handleMerge = async () => {
     if (!groupName) return;
     try {
       await mergeGroup(groupName, groupId);
@@ -241,7 +241,7 @@ export default function ScreeningGroup() {
           </Box>
           <Box>
             <Flex justify="flex-end">
-              <Button onClick={mergeHandel}>登録</Button>
+              <Button onClick={handleMerge}>登録</Button>
             </Flex>
           </Box>
         </Stack>

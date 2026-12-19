@@ -105,8 +105,13 @@ def create_rule(
     group_id: int, rules: CreateRule, db: Session = Depends(get_db)
 ) -> dict[str, str]:
     service_rule = ServicesRule()
-    service_rule.create_rule(db, group_id, rules)
-
+    try:
+        service_rule.create_rule(db, group_id, rules)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=422,
+            detail=e,
+        )
     return {"message": "登録しました"}
 
 

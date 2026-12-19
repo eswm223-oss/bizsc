@@ -87,11 +87,11 @@ const ScreeningGroupList = () => {
   //=========================
   // create
   //=========================
-  const cretaGroup = async () => {
+  const createGroup = async () => {
     const result = await mergeGroup("新しいルール");
     // groupListのキャッシュを無効
     await queryClient.invalidateQueries({
-      queryKey: ["groupList", result.id],
+      queryKey: ["groupList"],
     });
     navigate(`/screening/rule/${result.id}`);
   };
@@ -177,7 +177,7 @@ const ScreeningGroupList = () => {
           </Grid.Col>
           <Grid.Col span={6}>
             <Flex justify="flex-end">
-              <Button mt={4} onClick={cretaGroup}>
+              <Button mt={4} onClick={createGroup}>
                 追加
               </Button>
             </Flex>

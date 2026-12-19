@@ -15,6 +15,9 @@ class ServicesRule:
         group_id: int,
         params: CreateRule,
     ):
+        # 検証
+        if any(param.group_id != group_id for param in params.params):
+            raise (ValueError("グループIDが一致しません"))
         # 刷新削除
         rule_service.delete_by_group(db, group_id)
         # 作成

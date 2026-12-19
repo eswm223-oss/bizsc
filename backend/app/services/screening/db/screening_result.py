@@ -32,7 +32,7 @@ class ScreeningResultService:
             company_code=para.company_code,
             score=para.score,
         )
-        return self.repository.crate_or_update(db, sorce)
+        return self.repository.create_or_update(db, sorce)
 
     def get_by_id(self, db: Session, id: str) -> ScreeningResult | None:
         return self.repository.get_by_id(db, id)

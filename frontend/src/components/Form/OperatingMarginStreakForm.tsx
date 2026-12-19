@@ -16,6 +16,7 @@ export function OperatingMarginStreakForm() {
         />
         <NumberInput
           label="加算点数"
+          allowDecimal={false}
           {...form.getInputProps("operating_margin_streak.points")}
         />
       </Stack>

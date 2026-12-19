@@ -25,6 +25,7 @@ export function PriceDrawdownForm() {
         />
         <NumberInput
           label="加算点数"
+          allowDecimal={false}
           {...form.getInputProps("price_drawdown.points")}
         />
       </Stack>

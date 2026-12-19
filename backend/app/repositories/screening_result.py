@@ -12,7 +12,7 @@ class ScreeningResultRepository:
         statement = select(ScreeningResult).where(ScreeningResult.id == id)
         return db.scalar(statement)
 
-    def crate_or_update(self, db: Session, data: ScreeningResult) -> ScreeningResult:
+    def create_or_update(self, db: Session, data: ScreeningResult) -> ScreeningResult:
         source = db.merge(data)
         db.commit()
         db.refresh(source)

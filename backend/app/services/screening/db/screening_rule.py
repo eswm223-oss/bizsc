@@ -44,7 +44,7 @@ class ScreeningRuleService:
         source.params = result.params.model_dump(mode="json")
         source.points = para.points
 
-        return self.repository.crate_or_update(db, source)
+        return self.repository.create_or_update(db, source)
 
     # 削除 ==============
     def delete(
@@ -56,7 +56,6 @@ class ScreeningRuleService:
         if sorce is None:
             return
         self.repository.delete(db, sorce)
-        db.commit()
 
     def delete_by_group(
         self,
@@ -64,7 +63,6 @@ class ScreeningRuleService:
         group_id: int,
     ) -> None:
         self.repository.delete_by_group(db, group_id)
-        db.commit()
 
     # 取得 ==============
     def get_by_id(self, db: Session, id: int) -> ScreeningRule | None:

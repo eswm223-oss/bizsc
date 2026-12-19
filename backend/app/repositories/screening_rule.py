@@ -12,13 +12,15 @@ class ScreeningRuleRepository:
         statement = select(ScreeningRule).where(ScreeningRule.id == id)
         return db.scalar(statement)
 
-    def crate_or_update(self, db: Session, data: ScreeningRule) -> ScreeningRule:
+    def create_or_update(self, db: Session, data: ScreeningRule) -> ScreeningRule:
         source = db.merge(data)
+        db.flush()
         db.refresh(source)
         return source
 
     def delete(self, db: Session, data: ScreeningRule) -> None:
         db.delete(data)
+        db.flush()
 
     def delete_by_group(self, db: Session, group_id) -> None:
         db.execute(delete(ScreeningRule).where(ScreeningRule.group_id == group_id))
