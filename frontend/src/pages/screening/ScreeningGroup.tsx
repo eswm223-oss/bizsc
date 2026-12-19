@@ -134,7 +134,7 @@ export default function ScreeningGroup() {
       close();
       refetch();
       await queryClient.invalidateQueries({
-        queryKey: ["groupList", groupId],
+        queryKey: ["groupList"],
       });
     } catch (error) {
       const errorMessage =

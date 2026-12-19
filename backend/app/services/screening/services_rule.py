@@ -18,10 +18,12 @@ class ServicesRule:
         # 検証
         if any(param.group_id != group_id for param in params.params):
             raise (ValueError("グループIDが一致しません"))
+        if any(param.id is not None for param in params.params):
+            raise ValueError("刷新登録時にIDは指定できません")
         # 刷新削除
         rule_service.delete_by_group(db, group_id)
         # 作成
-        for param in filter(lambda p: p.group_id == group_id, params.params):
+        for param in params.params:
             rule_service.create_or_update(db, param)
         db.commit()
 

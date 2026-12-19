@@ -110,7 +110,7 @@ def create_rule(
     except ValueError as e:
         raise HTTPException(
             status_code=422,
-            detail=e,
+            detail=str(e),
         )
     return {"message": "登録しました"}
 
