@@ -11,6 +11,7 @@ export function OperatingMarginStreakForm() {
         <NumberInput
           label="連続上昇期数"
           min={1}
+          allowDecimal={false}
           {...form.getInputProps("operating_margin_streak.params.count")}
         />
         <NumberInput

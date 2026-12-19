@@ -19,6 +19,8 @@ export function PriceDrawdownForm() {
         />
         <NumberInput
           label="下落率（%）"
+          min={0}
+          max={100}
           {...form.getInputProps("price_drawdown.params.threshold_pct")}
         />
         <NumberInput

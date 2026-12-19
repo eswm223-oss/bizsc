@@ -26,6 +26,7 @@ import type {
 } from "../../types/screening";
 import { getGroup, mergeGroup } from "../../api/screening";
 import classes from "../TableScrollArea.module.css";
+import { useQueryClient } from "@tanstack/react-query";
 
 const ScreeningGroupList = () => {
   const [searchRequest, setSearchRequest] = useState<GroupSearchRequest>({
@@ -39,6 +40,7 @@ const ScreeningGroupList = () => {
   const [page, setPage] = useState(1);
   const [limit] = useState(50);
   const [scrolled, setScrolled] = useState(false);
+  const queryClient = useQueryClient();
 
   function formatDateTime(value: string | undefined) {
     if (!value) return "";
@@ -87,6 +89,10 @@ const ScreeningGroupList = () => {
   //=========================
   const cretaGroup = async () => {
     const result = await mergeGroup("新しいルール");
+    // groupListのキャッシュを無効
+    await queryClient.invalidateQueries({
+      queryKey: ["groupList", result.id],
+    });
     navigate(`/screening/rule/${result.id}`);
   };
 

@@ -28,6 +28,7 @@ import { useNavigate } from "react-router-dom";
 import { IconEdit } from "@tabler/icons-react";
 import { useDisclosure } from "@mantine/hooks";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function ScreeningGroup() {
   const { groupId } = useParams();
@@ -35,6 +36,7 @@ export default function ScreeningGroup() {
   const [prevGroupName, setPrevGroupName] = useState<string | undefined>(
     undefined,
   );
+  const queryClient = useQueryClient();
 
   // ステータス
   function getBadgeColor(status: CacheStatus | null) {
@@ -70,6 +72,10 @@ export default function ScreeningGroup() {
         message: "データを削除しました。",
         color: "green",
         autoClose: 3000,
+      });
+      // groupListのキャッシュを無効
+      await queryClient.invalidateQueries({
+        queryKey: ["groupList", groupId],
       });
       navigate("/screening/group");
     } catch (error) {
@@ -127,6 +133,9 @@ export default function ScreeningGroup() {
       });
       close();
       refetch();
+      await queryClient.invalidateQueries({
+        queryKey: ["groupList", groupId],
+      });
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "不明なエラーが発生しました";
@@ -216,7 +225,7 @@ export default function ScreeningGroup() {
           </Box>
         </Card>
 
-        <ScreeningRule groupId={groupId} data={ruleData} />
+        <ScreeningRule key={groupId} groupId={groupId} data={ruleData} />
       </Stack>
       <Modal opened={opened} onClose={close} centered>
         <Stack gap="lg">

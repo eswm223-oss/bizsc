@@ -28,7 +28,6 @@ class ScreeningRuleService:
             params=para.params,
             metric_code=para.metric_code,
         )
-
         if not result.result or result.params is None:
             raise ValueError(result.error or "パラメータが不正です")
 
@@ -57,6 +56,7 @@ class ScreeningRuleService:
         if sorce is None:
             return
         self.repository.delete(db, sorce)
+        db.commit()
 
     def delete_by_group(
         self,
@@ -64,6 +64,7 @@ class ScreeningRuleService:
         group_id: int,
     ) -> None:
         self.repository.delete_by_group(db, group_id)
+        db.commit()
 
     # 取得 ==============
     def get_by_id(self, db: Session, id: int) -> ScreeningRule | None:

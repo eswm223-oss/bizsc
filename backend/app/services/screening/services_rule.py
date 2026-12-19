@@ -15,13 +15,12 @@ class ServicesRule:
         group_id: int,
         params: CreateRule,
     ):
-
         # 刷新削除
         rule_service.delete_by_group(db, group_id)
-
         # 作成
-        for param in params.params:
+        for param in filter(lambda p: p.group_id == group_id, params.params):
             rule_service.create_or_update(db, param)
+        db.commit()
 
     def get_rules(
         self,

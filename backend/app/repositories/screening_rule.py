@@ -14,17 +14,14 @@ class ScreeningRuleRepository:
 
     def crate_or_update(self, db: Session, data: ScreeningRule) -> ScreeningRule:
         source = db.merge(data)
-        db.commit()
         db.refresh(source)
         return source
 
     def delete(self, db: Session, data: ScreeningRule) -> None:
         db.delete(data)
-        db.commit()
 
     def delete_by_group(self, db: Session, group_id) -> None:
         db.execute(delete(ScreeningRule).where(ScreeningRule.group_id == group_id))
-        db.commit()
 
     def get_by_group(
         self,

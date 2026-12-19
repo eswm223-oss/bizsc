@@ -14,6 +14,7 @@ import {
 } from "../../formContext/screening";
 import type { ScreeningFormValues } from "../../types/screeningForm";
 import { PriceDrawdownForm } from "../../components/Form/PriceDrawdownForm";
+import { useQueryClient } from "@tanstack/react-query";
 
 type Props = {
   groupId: string | undefined;
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export default function ScreeningRule({ groupId, data }: Props) {
+  const queryClient = useQueryClient();
   //=========================
   // create
   //=========================
@@ -50,6 +52,9 @@ export default function ScreeningRule({ groupId, data }: Props) {
         message: "データを更新しました。",
         color: "green",
         autoClose: 3000,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["rule", groupId],
       });
     } catch (error) {
       const errorMessage =
