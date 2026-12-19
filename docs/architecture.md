@@ -1,7 +1,7 @@
 # BizSC Architecture
 
-更新日: 2026-11-14  
-確認したGitHubソースのコミット（本更新前）: [`screening_db_fix2`](https://github.com/eswm223-oss/bizsc/commit/c433d418bf92981981b1fa5453c642d40abef966)
+更新日: 2026-12-20  
+確認したGitHubソースのコミット（本更新前）: [`rule-create-4`](https://github.com/eswm223-oss/bizsc/commit/299adf5d38a4184a35837492837c04f7827bc011)
 
 ## 1. 目的と読み方
 
@@ -73,7 +73,7 @@ backend/
 │  │  ├─ cache_batch.py                   # キャッシュ起動API
 │  │  ├─ cache_mgmt.py                    # キャッシュ管理API
 │  │  ├─ jquants.py                       # 4種のデータ一覧API
-│  │  └─ screening.py                    # Group一覧・登録／名前更新API
+│  │  └─ screening.py                    # Group管理・Rule取得／一括登録API
 │  ├─ schemas/
 │  │  ├─ cache_batch.py                   # CacheBatchRequest
 │  │  └─ screening.py                    # Group / Rule / Result のデータ・一覧型
@@ -86,6 +86,7 @@ backend/
 │  ├─ services/
 │  │  ├─ batches/jquants_sync.py          # run_cache: バッチ入口
 │  │  ├─ screening/db/                   # Group / Rule / Result のService
+│  │  ├─ screening/services_rule.py       # ルールの一括刷新・辞書形式の取得
 │  │  └─ jquants/
 │  │     ├─ cache/jquants_cache.py        # キャッシュ全体と各Dataset処理
 │  │     └─ db/
@@ -278,9 +279,9 @@ docker compose ps
 
 起動APIは`http://localhost:8000/docs`のSwagger UIでも確認できます。管理テーブルと保存結果の確認にはTablePlusを利用します。
 
-## 11. Screeningデータモデル・DB処理（2026-11-14時点）
+## 11. Screeningデータモデル・設定API・画面（2026-12-20時点）
 
-GitHubコミット [`screening_table_fix3`](https://github.com/eswm223-oss/bizsc/commit/03dd9288d526cbc814696d5da4912121bd9dd4b5) でモデルとAlembic生成ファイルを確認。**DBテーブル定義とマイグレーションは作成済み**。[`screening_db_fix2`](https://github.com/eswm223-oss/bizsc/commit/c433d418bf92981981b1fa5453c642d40abef966) までに3テーブルのRepository / Service、評価項目Registry・パラメータ検証、Group一覧・登録／名前更新APIを追加した。ルール・結果の公開API、指標計算、キャッシュ起動・刷新、画面は未実装。
+GitHubコミット [`screening_table_fix3`](https://github.com/eswm223-oss/bizsc/commit/03dd9288d526cbc814696d5da4912121bd9dd4b5) でモデルとAlembic生成ファイルを確認。**DBテーブル定義とマイグレーションは作成済み**。[`screening_db_fix2`](https://github.com/eswm223-oss/bizsc/commit/c433d418bf92981981b1fa5453c642d40abef966) までに3テーブルのRepository / Service、評価項目Registry・パラメータ検証、Group一覧・登録／名前更新APIを追加した。[`rule-create-4`](https://github.com/eswm223-oss/bizsc/commit/299adf5d38a4184a35837492837c04f7827bc011) までにGroup管理とRule設定のAPI・画面を実装した。採点・結果キャッシュ実行とResult公開APIは未実装。
 
 | テーブル | 主要カラム | 役割 |
 |---|---|---|
@@ -316,9 +317,9 @@ GitHubコミット [`screening_table_fix3`](https://github.com/eswm223-oss/bizsc
 | Group | 取得・検索・件数、登録／更新、削除、状態更新。名前更新は既存モデルを取得してnameのみ変更 |
 | Rule | ID・グループ別取得、登録／更新、削除。新規はID自動採番、更新は既存IDを取得（不存在はValueError）。更新時にgroup_idは変更しない |
 | Result | ID・グループ別取得、件数、登録／更新、削除、Repositoryでグループ別削除。Serviceが `f"{rule_id}-{company_code}"` を主キーとして生成。IDは文字列 |
-| Schema | `GroupData / GroupList`、`RuleData / RuleList`、`ResultData / ResultList`。ORM変換は `from_attributes=True`、paramsは辞書、points・scoreは整数 |
+| Schema | `GroupData / GroupList`、`RuleData / RuleDict / NewRule / CreateRule`、`ResultData / ResultList`。ORM変換は `from_attributes=True`、paramsは辞書、points・scoreは整数 |
 
-書き込み用Repositoryは現状、単独の操作で `commit()` を実行し、merge系では戻り値に対してcommit後にrefreshする。採点結果の一括刷新に向けたトランザクション境界は運用方法を検討中。
+Group・Resultの書き込みはRepositoryで個別にコミットする。Ruleの一括登録は `ServicesRule.create_rule` がトランザクションを管理する。
 
 Groupの状態更新は `cache_status` に `Running / Complete / Error / None` を代入する。Runningで `cache_started_at` をUTC現在時刻に更新して備考をクリア、Completeで `cached_at` を更新、Errorでは前回完了時刻を維持する。備考は最大300文字。状態更新メソッドは実装済みだが、キャッシュ実行処理からの呼び出し・ルール変更時の無効化は未実装。
 
@@ -326,23 +327,51 @@ Groupの状態更新は `cache_status` に `Running / Complete / Error / None` �
 |---|---|---|
 | GET | `/screening/group` | keyword（名前部分一致）、page、limit。id降順固定。GroupList（data, total） |
 | POST | `/screening/group/merge` | クエリパラメータname（1〜100文字）、id（省略可、指定時1以上）。id省略で新規、既存idで名前更新、不存在は404。現在は新規・更新ともHTTP 201 |
+| GET | `/screening/group/{group_id}` | グループ名・キャッシュ状態・日時・備考を取得 |
+| DELETE | `/screening/{group_id}` | グループを削除。関連ルールと結果はDBのCASCADE対象。HTTP 204 |
+| GET | `/screening/rule/get/{group_id}` | `metric_code` をキーとする `RuleDict`。各値にRegistryのラベルを `metric_name` として付与。未登録時は `{}` |
+| POST | `/screening/rule/create/{group_id}` | グループのルールを全件置換。成功時はHTTP 201、検証時のValueErrorはHTTP 422（detailは文字列） |
 
-Routerは `app/main.py` に登録済み。現状はGroupの2エンドポイントのみ。GETのsort_by/sort_orderは受け取るが未使用で、page/limitの範囲検証も未追加。Result Serviceのグループ別取得はRepositoryのデフォルト50件を利用し、ページ指定は未公開。
+Routerは `app/main.py` に登録済み。Group一覧のGETのsort_by/sort_orderは受け取るが未使用で、page/limitの範囲検証も未追加。Result Serviceのグループ別取得はRepositoryのデフォルト50件を利用し、ページ指定は未公開。
 
-**残課題:** Rule更新時に指定group_idと既存ルールのgroup_idが異なる場合の明示的拒否は未実装（レビューで追加推奨）。採点時のResultのgroup_id/rule_id整合性、APIエラーへの変換・画面連携は今後対応する。
+### ルール一括登録の流れ
+
+`POST /screening/rule/create/7` のリクエスト例。外側の `params` はルールの配列、各要素の `params` は評価条件を表す。
+
+```json
+{
+  "params": [
+    {"group_id": 7, "metric_code": "operating_margin_streak", "points": 10, "params": {"count": 3}},
+    {"group_id": 7, "metric_code": "price_drawdown", "points": 5, "params": {"lookback": "1y", "threshold_pct": 30}}
+  ]
+}
+```
+
+1. 全要素の `group_id` がURLと一致し、既存ルールの `id` が未指定またはnullであることを削除前に確認する。
+2. 対象グループのルールを削除し、各要素の条件を検証して新規登録する。Rule Repositoryは `merge → flush → refresh` を行う。ルールIDは再採番される。
+3. 全件成功時のみServiceが1回コミットする。途中で例外が発生した場合は、リクエスト終了時に `get_db()` がセッションを閉じ、未確定の変更を破棄する。
+
+現状は空配列で全件削除される。同じコードを複数登録すると取得時に辞書の同じキーが上書きされる。どちらを許容するかは未決定。
+
+### 設定画面とデータ取得
+
+- `/screening/group`（ScreeningGroupList）で検索・ページ切替・追加を行う。「追加」は「新しいルール」というグループを先に作成し、詳細へ遷移する。
+- `/screening/rule/:groupId`（ScreeningGroup）で名称変更・グループ削除・ルール設定を行う。GroupとRuleの取得後、`key={groupId}` でScreeningRuleを描画する。
+- Mantineの `ScreeningFormProvider` で各評価項目の入力を共有する。入力UIはフロント側で明示的に定義し、2項目を一括送信する。未登録時は連続上昇3期、対象期間1年、下落率30%、各0点。型の対応は `RuleParamsMap` で管理する。
+- TanStack Queryはグループ追加・名称変更・削除時に `["groupList"]`、ルール保存時に `["rule", groupId]` を無効化する。これは画面の取得データの更新であり、DBの採点結果は更新しない。
 
 ### スコア計算・キャッシュの設計方針（未実装）
 
 - `metric_code`に対応する評価条件をPydanticで検証し、`params`は辞書全体を新しい辞書で置換する。SQLAlchemyの通常のJSONBはネストした辞書のインプレース変更を自動検知しないため。
 - 各銘柄×各ルールの`score`を保存し、`WHERE group_id = ... GROUP BY company_code`の`SUM(score)`を合計点として降順表示する。
-- キャッシュの再計算は、結果を用意した後に**対象グループの古い結果削除＋新規結果登録を同一DBトランザクション**で行う設計案。現状のRepositoryは操作ごとにcommitするため、そのまま組み合わせると旧結果削除後の失敗で部分更新が残り得る。運用方法と実装方法は検討中。成功時の状態・完了日時の更新も刷新処理と整合させる。
+- キャッシュの再計算は、結果を用意した後に**対象グループの古い結果削除＋新規結果登録を同一DBトランザクション**で行う設計案。現状のResult Repositoryは操作ごとにcommitするため、そのまま組み合わせると旧結果削除後の失敗で部分更新が残り得る。運用方法と実装方法は検討中。成功時の状態・完了日時の更新も刷新処理と整合させる。
 - ルール追加・変更・削除時はキャッシュを無効状態にして、刷新前の古い結果を最新として表示しない制御が必要。無効化時の`cache_status`の扱い、競合処理、0点の結果登録方針は実装時に整理する。
 
 ## 12. 既存機能と将来の責務
 
 - **User Domain:** CRUD、検索、フィルタ、ソート、ページングを維持。ホーム・ユーザー系はMantine版へ切替済み（サンプル機能）。
 - **EDINET Legacy:** CSV取得可能書類の棚卸し、日付範囲Refresh、DB保存、CLI Batchを実装済み。2026-09-26以降の主データソースはJ-Quantsへ移行。EDINETのコード・テーブルは維持し、財務解析拡張は行わない方針。
-- **Screening:** group / rule / resultのモデル・DBスキーマ、基本Repository / Service、Registry・条件検証、Groupの一覧・登録／名前更新APIを実装済み。価格変動率、52週高値・安値、高値からの下落率、PER/PBR/配当利回り、業績と株価の乖離などの計算・採点・UIは今後実装。
+- **Screening:** グループ管理と評価ルール設定は実装済み。指標計算、採点、結果キャッシュ実行、合計点ランキングと結果表示は今後実装。
 
 ## 13. 現時点で保留する事項・制約
 
