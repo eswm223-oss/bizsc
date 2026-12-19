@@ -1,4 +1,9 @@
-import type { GroupRecord, GroupList } from "../types/screening";
+import type {
+  GroupRecord,
+  GroupList,
+  RuleDict,
+  CreateRule,
+} from "../types/screening";
 import apiClient from "./client";
 
 //***************************** */
@@ -25,10 +30,39 @@ export async function getGroup(
   return response.data;
 }
 
-export async function getGroupById(groupId?: number): Promise<GroupRecord> {
+export async function getGroupById(groupId?: string): Promise<GroupRecord> {
   const response = await apiClient.get<GroupRecord>(
     `/screening/group/${groupId}`,
     {},
   );
   return response.data;
+}
+
+export async function mergeGroup(name: string, groupId?: string) {
+  const response = await apiClient.post<GroupRecord>(
+    `/screening/group/merge?name=${name}${groupId ? "&id=" + groupId : ""}`,
+    {},
+  );
+  return response.data;
+}
+
+export async function deleteGroup(groupId: string) {
+  const response = await apiClient.delete(`/screening/${groupId}`, {});
+  return response.statusText;
+}
+
+// rule
+export async function getRules(groupId: string) {
+  const response = await apiClient.get<RuleDict>(
+    `/screening/rule/get/${groupId}`,
+  );
+  return response.data;
+}
+
+export async function createRules(groupId: string, request: CreateRule) {
+  const response = await apiClient.post(
+    `/screening/rule/create/${groupId}`,
+    request,
+  );
+  return response.statusText;
 }

@@ -1,24 +1,16 @@
-from typing import Any, Literal
+from typing import Literal
 
 from app.common import cmm_date
 from app.models import ScreeningRule
 from app.repositories import (
     ScreeningRuleRepository,
 )
+from app.schemas.screening import NewRule
 from app.screening.params_convert import ParamsConvert
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 DATE_CONVERTER = cmm_date
 STATUS_LITERAL = Literal["Running", "Complete", "Error"] | None
-
-
-class NewRule(BaseModel):
-    id: int | None = None
-    group_id: int
-    metric_code: str
-    params: dict[str, Any]
-    points: int
 
 
 class ScreeningRuleService:

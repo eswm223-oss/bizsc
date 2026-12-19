@@ -18,6 +18,7 @@ import SummaryList from "../pages/jquants/SummaryList.tsx";
 import CacheMgmtList from "../pages/cache/CacheMgmtList.tsx";
 import CacheDetail from "../pages/cache/CacheDetail.tsx";
 import CacheBatch from "../pages/cache/CacheBatch.tsx";
+import ScreeningGroupList from "../pages/screening/ScreeningGroupList.tsx";
 import ScreeningGroup from "../pages/screening/ScreeningGroup.tsx";
 
 function AppRoutes() {
@@ -38,7 +39,8 @@ function AppRoutes() {
         <Route path="/jquants/dailyquote" element={<DailyQuoteList />} />
         <Route path="/jquants/summary" element={<SummaryList />} />
         {/* screening */}
-        <Route path="/screening/group" element={<ScreeningGroup />} />
+        <Route path="/screening/group" element={<ScreeningGroupList />} />
+        <Route path="/screening/rule/:groupId" element={<ScreeningGroup />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

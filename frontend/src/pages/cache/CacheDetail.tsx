@@ -62,8 +62,6 @@ function CacheDetail() {
     queryKey: ["mgmt", mgmtId],
     queryFn: () => fetchData(),
   });
-
-  // fetch処理
   const fetchData = async () => {
     if (!mgmtId) return {} as CacheMgmtRecord;
     const result = await getCacheMgmtById(mgmtId);

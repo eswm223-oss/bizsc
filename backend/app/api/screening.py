@@ -83,31 +83,41 @@ def marge_group(
     return GroupData.model_validate(response)
 
 
-# ========= rule =========
-@router.get(
-    "/rule/get/{group_id}",
-    response_model=ResultList,
+@router.delete(
+    "/{group_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
 )
-def get_rules_by_group(
+def delete_group(
     group_id: int,
     db: Session = Depends(get_db),
-) -> ResultList:
-    result = rule_service.get_by_group(db, group_id)
-    return ResultList(data=[ResultData.model_validate(record) for record in result])
+):
+    group_service.delete(db, group_id)
+    return {"message": "削除しました"}
 
 
+# ========= rule =========
 @router.post(
-    "rule/create/{group_id}",
-    response_model=HTTPException,
+    "/rule/create/{group_id}",
+    response_model=dict[str, str],
     status_code=status.HTTP_201_CREATED,
 )
 def create_rule(
     group_id: int, rules: CreateRule, db: Session = Depends(get_db)
-) -> HTTPException:
+) -> dict[str, str]:
     service_rule = ServicesRule()
     service_rule.create_rule(db, group_id, rules)
 
-    return HTTPException(
-        status_code=200,
-        detail="登録しました",
-    )
+    return {"message": "登録しました"}
+
+
+@router.get(
+    "/rule/get/{group_id}",
+    response_model=RuleDict,
+)
+def get_rules_by_group(
+    group_id: int,
+    db: Session = Depends(get_db),
+) -> RuleDict:
+    service_rule = ServicesRule()
+    result = service_rule.get_rules(db, group_id)
+    return result

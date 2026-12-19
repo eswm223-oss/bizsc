@@ -22,7 +22,7 @@ from app.schemas.screening import (
     ResultData,
     ResultList,
     RuleData,
-    RuleList,
+    RuleDict,
 )
 from app.schemas.user import (
     UserCreate,
@@ -46,7 +46,7 @@ __all__ = [
     "ResultData",
     "ResultList",
     "RuleData",
-    "RuleList",
+    "RuleDict",
     "SearchRequest",
     "SummaryListResponse",
     "SummaryResponse",

@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import Any
 
-from app.services.screening.db.screening_rule import NewRule
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -36,13 +35,13 @@ class RuleData(BaseModel):
     id: int
     group_id: int
     metric_code: str
+    metric_name: str
     params: dict[str, Any]
     points: int
     updated_at: datetime
 
 
-class RuleList(BaseModel):
-    data: list[RuleData]
+type RuleDict = dict[str, RuleData]
 
 
 class ResultData(BaseModel):
@@ -58,6 +57,14 @@ class ResultData(BaseModel):
 
 class ResultList(BaseModel):
     data: list[ResultData]
+
+
+class NewRule(BaseModel):
+    id: int | None = None
+    group_id: int
+    metric_code: str
+    params: dict[str, Any]
+    points: int
 
 
 class CreateRule(BaseModel):

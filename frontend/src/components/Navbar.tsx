@@ -77,7 +77,7 @@ export function Navbar({ closeMobile }: Props) {
   });
 
   return (
-    <AppShell.Navbar p="md">
+    <AppShell.Navbar p="md" key={1}>
       <nav className={classes.navbar}>
         <div>
           <SegmentedControl
